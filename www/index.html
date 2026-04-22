@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Alien Invasion X | Unleash the Galaxy</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Outfit:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="home.css">
+    <link rel="stylesheet" href="upgrade.css">
+</head>
+<body>
+    <header id="hero">
+        <img src="images/hero.png" alt="Alien Invasion Hero" id="hero-bg">
+        <div class="overlay"></div>
+        <h1 class="floating">ALIEN INVASION X</h1>
+        <p class="subtitle">Earth's Last Hope is You</p>
+        <div id="high-score-badge" class="hs-badge hidden">
+            <span class="hs-label">GALAXY RECORD</span>
+            <span id="display-hs">00000000</span>
+        </div>
+        <div id="premium-sound-toggle">
+            <span class="sound-icon">🔊</span>
+        </div>
+        <div class="banner-ad bottom">
+            <span class="ad-tag" style="display:none;"></span>
+            <div class="banner-placeholder"></div>
+        </div>
+        <button id="play-now" class="btn-play">ENTER GALAXY</button>
+    </header>
+
+        <div id='game-container' style="display: none;">
+            <button id="pause-game" class="btn-pause">⏸</button>
+            
+            <!-- Victory Overlay -->
+            <div id="victory-screen" class="menu-overlay" style="display: none; background: radial-gradient(circle at center, #1a1a2e 0%, #000 100%);">
+                <div class="menu-content victory-content">
+                    <div class="victory-icon">🏆</div>
+                    <h2 class="victory-title">GALAXY SAVED</h2>
+                    <div class="victory-message-container">
+                        <p id="victory-wishes">"Ultimate Victory! Earth is safe thanks to your unparalleled bravery. Your name will be remembered among the stars forever."</p>
+                        <p class="victory-author">— With love, Muhammed Rihan —</p>
+                    </div>
+                    <div class="heart-symbol pulsate">❤️</div>
+                    <div class="menu-buttons">
+                        <button id="victory-home-btn" class="menu-btn primary">RETURN TO HUB</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pause Menu Overlay -->
+        <div id="pause-menu" class="menu-overlay" style="display: none;">
+            <div class="banner-ad top">
+                <span class="ad-tag" style="display:none;"></span>
+                <div class="banner-placeholder"></div>
+            </div>
+            <div class="menu-content">
+                <h2>GAME PAUSED</h2>
+                <div class="menu-buttons">
+                    <button id="resume-btn" class="menu-btn primary">RESUME</button>
+                    <button id="pause-watch-ad-btn" class="menu-btn">WATCH ADS</button>
+                    <button id="restart-btn" class="menu-btn">RESTART</button>
+                    <button id="home-btn" class="menu-btn danger">HOME</button>
+                </div>
+            </div>
+            </div>
+
+        </div>
+
+        <!-- Revive Dialog Overlay -->
+        <div id="revive-dialog" class="menu-overlay" style="display: none;">
+            <div class="menu-content">
+                <h2 id="revive-title">REVIVE?</h2>
+                <p id="revive-status">Watch a short ad to get 4 more lives!</p>
+                <div class="menu-buttons" id="revive-btn-container">
+                    <button id="watch-ad-btn" class="menu-btn primary">WATCH AD</button>
+                    <button id="quit-btn" class="menu-btn danger">GIVE UP</button>
+                    <button id="revive-resume-btn" class="menu-btn primary" style="display: none;">RESUME</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stage Clear Overlay -->
+        <div id="stage-clear-overlay" class="menu-overlay" style="display: none;">
+            <div class="menu-content">
+                <h2 id="stage-clear-title">STAGE CLEAR!</h2>
+                <p id="stage-clear-quote" style="font-size: 16px; margin: 15px 0; font-style: italic; color: #2d9cdb;">"Keep pushing, defender!"</p>
+                <div class="menu-buttons">
+                    <button id="next-stage-btn" class="menu-btn primary">ENTER NEXT STAGE</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ad Simulation Overlay -->
+        <div id="ad-overlay" class="menu-overlay" style="display: none; background: black;">
+            <div class="ad-content">
+                <div class="ad-header">
+                    <span style="display:none;"></span>
+                </div>
+                <div class="ad-video-mock">
+                    <div class="alien-icon">🛸</div>
+                    <p>DEFEND THE GALAXY</p>
+                    <p class="small">Universal Alien Defense System</p>
+                </div>
+                <div class="ad-timer" id="ad-timer">5s</div>
+            </div>
+        </div>
+
+        <!-- Upgrade Notification -->
+        <div id="upgrade-notification">SHIP EVOLVED!</div>
+
+        <div class="crt-overlay"></div>
+        <div class="scanline"></div>
+        <canvas id='game' width='320' height='480'></canvas>
+    </div>
+
+    <main class="container">
+        <section class="section floating" style="animation-delay: 1s;">
+            <h2>How to Play</h2>
+            <div class="controls-grid" id="controls-list">
+                <!-- Desktop Controls -->
+                <div class="control-item desktop-only">
+                    <span class="control-key">←</span>
+                    <span>MOVE LEFT</span>
+                </div>
+                <div class="control-item desktop-only">
+                    <span class="control-key">→</span>
+                    <span>MOVE RIGHT</span>
+                </div>
+                <div class="control-item desktop-only">
+                    <span class="control-key">SPACE</span>
+                    <span>FIRE MISSILES</span>
+                </div>
+                <!-- Mobile Controls -->
+                <div class="control-item mobile-only">
+                    <span class="control-key">↔</span>
+                    <span>DRAG SHIP TO MOVE</span>
+                </div>
+                <div class="control-item mobile-only">
+                    <span class="control-key">🔥</span>
+                    <span>AUTO-FIRE ENABLED</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="section floating" style="animation-delay: 2s;">
+            <h2>About the Game</h2>
+            <p>Experience the thrill of classic arcade combat in this modern HTML5 reimagining. Face waves of relentless alien invaders, master trigonometric flight paths, and defend the human race from extinction.</p>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2026 Muhammed Rihan. All Rights Reserved.</p>
+    </footer>
+
+    <script src='engine.js'></script>
+    <script src='game.js'></script>
+    <script>
+        document.getElementById('play-now').addEventListener('click', function() {
+            hideBannerAds(); // Hide the homepage bottom banner
+            document.getElementById('hero').style.display = 'none';
+            document.querySelector('.container').style.display = 'none';
+            document.querySelector('.footer').style.display = 'none';
+            document.getElementById('game-container').style.display = 'flex';
+            document.body.classList.add('in-game');
+            if(typeof Game !== 'undefined' && !Game.initialized_flag) {
+                Game.initialize("game", sprites, startGame);
+                Game.initialized_flag = true;
+            }
+        });
+
+        document.getElementById('pause-game').addEventListener('click', function() {
+            Game.paused = true;
+            document.getElementById('pause-menu').style.display = 'flex';
+            showPauseBannerAd(); // Show the top banner on pause
+        });
+
+        document.getElementById('resume-btn').addEventListener('click', function() {
+            Game.paused = false;
+            document.getElementById('pause-menu').style.display = 'none';
+            hideBannerAds();
+        });
+
+        document.getElementById('restart-btn').addEventListener('click', function() {
+            Game.paused = false;
+            document.getElementById('pause-menu').style.display = 'none';
+            hideBannerAds();
+            playGame(); // game.js function to restart
+        });
+
+        document.getElementById('home-btn').addEventListener('click', function() {
+            Game.initAudio();
+            Game.playSFX('click');
+            hideBannerAds();
+            location.reload();
+        });
+
+        // AdMob Integration
+        async function initializeAdMob() {
+            try {
+                if (window.Capacitor && Capacitor.Plugins.AdMob) {
+                    await Capacitor.Plugins.AdMob.initialize({
+                        initializeForTesting: false,
+                        testingDevices: []
+                    });
+                    // Load the homepage banner as soon as AdMob is ready
+                    showHomeBannerAd();
+                }
+            } catch (e) {
+                console.warn("AdMob Init failed:", e);
+            }
+        }
+
+        async function showHomeBannerAd() {
+            try {
+                if (window.Capacitor && Capacitor.Plugins.AdMob) {
+                    await Capacitor.Plugins.AdMob.showBanner({
+                        adId: 'ca-app-pub-8174751864694478/7671560357', // Bottom Banner ID
+                        position: 'BOTTOM_CENTER',
+                        margin: 0,
+                        isTesting: false
+                    });
+                }
+            } catch (e) {
+                console.warn("Home Banner failed:", e);
+            }
+        }
+
+        async function showPauseBannerAd() {
+            try {
+                if (window.Capacitor && Capacitor.Plugins.AdMob) {
+                    await Capacitor.Plugins.AdMob.showBanner({
+                        adId: 'ca-app-pub-8174751864694478/9447676450', // Top Banner ID
+                        position: 'TOP_CENTER',
+                        margin: 0,
+                        isTesting: false
+                    });
+                }
+            } catch (e) {
+                console.warn("Pause Banner failed:", e);
+            }
+        }
+
+        async function hideBannerAds() {
+            try {
+                if (window.Capacitor && Capacitor.Plugins.AdMob) {
+                    await Capacitor.Plugins.AdMob.removeBanner();
+                }
+            } catch (e) {
+                console.warn("Hide Banner failed:", e);
+            }
+        }
+
+        async function showRewardAd(adId, onComplete) {
+            let completed = false;
+            const wrapComplete = () => {
+                if (!completed) {
+                    completed = true;
+                    if (onComplete) onComplete();
+                }
+            };
+
+            try {
+                if (window.Capacitor && window.Capacitor.getPlatform() !== 'web' && Capacitor.Plugins.AdMob) {
+                    // Set up listeners BEFORE preparing the ad
+                    const dismissListener = await Capacitor.Plugins.AdMob.addListener('rewardedVideoAdDismissed', () => {
+                        dismissListener.remove();
+                        wrapComplete();
+                    });
+
+                    const failedLoadListener = await Capacitor.Plugins.AdMob.addListener('rewardedVideoAdFailedToLoad', () => {
+                        failedLoadListener.remove();
+                        wrapComplete();
+                    });
+
+                    const failedShowListener = await Capacitor.Plugins.AdMob.addListener('rewardedVideoAdFailedToShow', () => {
+                        failedShowListener.remove();
+                        wrapComplete();
+                    });
+
+                    await Capacitor.Plugins.AdMob.prepareRewardVideoAd({ adId: adId, isTesting: false });
+                    await Capacitor.Plugins.AdMob.showRewardVideoAd();
+                    
+                    // Definitive safety timeout - if no events fire in 6s, move on
+                    setTimeout(wrapComplete, 6000); 
+                } else {
+                    startAdSequence(adId, wrapComplete);
+                }
+            } catch (e) {
+                console.warn("Reward Ad failed:", e);
+                wrapComplete(); // Resume immediately on crash
+            }
+        }
+
+        function startAdSequence(adId, onComplete) {
+            var overlay = document.getElementById('ad-overlay');
+            var timerEl = document.getElementById('ad-timer');
+            var idEl = document.querySelector('.ad-header span');
+            
+            idEl.textContent = 'Ad: ' + adId;
+            overlay.style.display = 'flex';
+            
+            var timeLeft = 1; // Instant-feel for simulation ads
+            timerEl.textContent = timeLeft + 's';
+            
+            var interval = setInterval(function() {
+                timeLeft--;
+                timerEl.textContent = timeLeft + 's';
+                if(timeLeft <= 0) {
+                    clearInterval(interval);
+                    overlay.style.display = 'none';
+                    if(onComplete) onComplete();
+                }
+            }, 1000);
+        }
+
+        document.getElementById('pause-watch-ad-btn').addEventListener('click', function() {
+            Game.initAudio();
+            Game.playSFX('click');
+            // Hide the WATCH ADS button once used (or keep menu open)
+            document.getElementById('pause-watch-ad-btn').style.display = 'none';
+            hideBannerAds();
+            
+            showRewardAd('ca-app-pub-8174751864694478/1473830978', function() {
+                if(typeof rewardRevive === 'function') {
+                    rewardRevive(); // Resets lives but stays paused
+                }
+            });
+        });
+
+        document.getElementById('watch-ad-btn').addEventListener('click', function() {
+            Game.initAudio();
+            Game.playSFX('click');
+            // Hide dialog while ad is playing
+            document.getElementById('revive-dialog').style.display = 'none';
+            
+            showRewardAd('ca-app-pub-8174751864694478/6821513114', function() {
+                if(typeof rewardRevive === 'function') {
+                    rewardRevive();
+                    // After ad, update text and show dialog again with RESUME
+                    document.getElementById('revive-title').textContent = 'READY TO GO!';
+                    document.getElementById('revive-status').textContent = 'You have been revived with 4 lives! Ready to continue?';
+                    document.getElementById('watch-ad-btn').style.display = 'none';
+                    document.getElementById('quit-btn').style.display = 'none';
+                    document.getElementById('revive-resume-btn').style.display = 'block';
+                    document.getElementById('revive-dialog').style.display = 'flex';
+                }
+            });
+        });
+
+        document.getElementById('revive-resume-btn').addEventListener('click', function() {
+            Game.initAudio();
+            Game.playSFX('click');
+            Game.paused = false;
+            document.getElementById('revive-dialog').style.display = 'none';
+            // Reset buttons and text for next time
+            document.getElementById('revive-title').textContent = 'REVIVE?';
+            document.getElementById('revive-status').textContent = 'Watch a short ad to get 4 more lives!';
+            document.getElementById('watch-ad-btn').style.display = 'block';
+            document.getElementById('quit-btn').style.display = 'block';
+            document.getElementById('revive-resume-btn').style.display = 'none';
+        });
+
+        document.getElementById('quit-btn').addEventListener('click', function() {
+            Game.initAudio();
+            Game.playSFX('click');
+            document.getElementById('revive-dialog').style.display = 'none';
+            if(typeof confirmGameOver === 'function') confirmGameOver();
+        });
+
+        const motivationalQuotes = [
+            "The galaxy depends on your courage.",
+            "Every victory brings us closer to peace.",
+            "A true defender never backs down.",
+            "Their armada is vast, but your resolve is stronger.",
+            "Keep pushing, defender! Earth is watching.",
+            "Adapt and overcome. The next wave is approaching.",
+            "Stars shine brightest against the dark.",
+            "Victory belongs to the relentless.",
+            "Your ship evolves, and so do you."
+        ];
+
+        window.showStageClearOverlay = function(clearedStage, nextStage) {
+            Game.paused = true;
+            Game.initAudio();
+            
+            var isBossDefeated = (clearedStage % 5 === 0);
+            
+            if(isBossDefeated) {
+                document.getElementById('stage-clear-title').textContent = "BOSS DEFEATED!";
+            } else {
+                document.getElementById('stage-clear-title').textContent = "STAGE " + clearedStage + " CLEAR!";
+            }
+            
+            document.getElementById('stage-clear-quote').textContent = '"' + motivationalQuotes[Math.floor(Math.random() * motivationalQuotes.length)] + '"';
+            
+            if(isBossDefeated) {
+                document.getElementById('next-stage-btn').style.display = 'none';
+                document.getElementById('stage-clear-overlay').style.display = 'flex';
+                showHomeBannerAd();
+                
+                // Show ad first, then the button
+                let buttonRevealed = false;
+                const revealButton = () => {
+                    if(!buttonRevealed) {
+                        buttonRevealed = true;
+                        document.getElementById('next-stage-btn').style.display = 'block';
+                    }
+                };
+
+                // Show ad immediately (removed the 4s delay)
+                showRewardAd('ca-app-pub-8174751864694478/1473830978', function() {
+                    // After ad dismiss/fail, show the button to continue
+                    revealButton();
+                });
+
+                // Fail-safe: Always reveal button after 6s if ad system hangs
+                setTimeout(revealButton, 6000);
+            } else {
+                document.getElementById('next-stage-btn').style.display = 'block';
+                document.getElementById('stage-clear-overlay').style.display = 'flex';
+                showHomeBannerAd();
+            }
+        };
+
+        document.getElementById('next-stage-btn').addEventListener('click', function() {
+            Game.initAudio();
+            Game.playSFX('click');
+            document.getElementById('stage-clear-overlay').style.display = 'none';
+            hideBannerAds();
+            Game.paused = false;
+            playGame();
+        });
+
+        window.addEventListener('click', function() {
+            Game.initAudio();
+        }, { once: true });
+
+        window.showVictoryScreen = function() {
+            Game.paused = true;
+            Game.initAudio();
+            document.getElementById('victory-screen').style.display = 'flex';
+            showHomeBannerAd();
+        };
+
+        document.getElementById('victory-home-btn').addEventListener('click', function() {
+            Game.initAudio();
+            Game.playSFX('click');
+            location.reload();
+        });
+
+        Game.showUpgrade = function() {
+            var el = document.getElementById('upgrade-notification');
+            el.style.display = 'block';
+            setTimeout(function() {
+                el.style.display = 'none';
+            }, 3000);
+        };
+
+        function updateLandingHighScore() {
+            var hs = localStorage.getItem('alien_high_score') || 0;
+            if(hs > 0) {
+                var display = document.getElementById('display-hs');
+                var badge = document.getElementById('high-score-badge');
+                
+                var pointsLength = 8;
+                var hs_txt = "" + hs;
+                var i = pointsLength - hs_txt.length, zeros = "";
+                while(i-- > 0) { zeros += "0"; }
+                
+                display.textContent = zeros + hs_txt;
+                badge.classList.remove('hidden');
+            }
+        }
+
+        function updateMobileControls() {
+            var hasTouch = !!('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+            if(hasTouch) {
+                document.getElementById('key-left').textContent = '◀';
+                document.getElementById('key-right').textContent = '▶';
+                document.getElementById('key-fire').textContent = '🔥';
+                
+                document.getElementById('label-left').textContent = 'TOUCH LEFT';
+                document.getElementById('label-right').textContent = 'TOUCH RIGHT';
+                document.getElementById('label-fire').textContent = 'TOUCH TO FIRE';
+            }
+        }
+
+        window.addEventListener('load', function() {
+        // Initialize AdMob
+        initializeAdMob();
+        
+        // Premium Sound Toggle Logic
+        const soundToggle = document.getElementById('premium-sound-toggle');
+        let isMuted = localStorage.getItem('alien_muted') === 'true';
+        
+        function updateSoundUI() {
+            if(isMuted) {
+                soundToggle.classList.add('muted');
+                if(window.Game) Game.setMasterVolume(0);
+            } else {
+                soundToggle.classList.remove('muted');
+                var vol = parseFloat(localStorage.getItem('alien_volume') || 0.5);
+                if(window.Game) Game.setMasterVolume(vol);
+            }
+        }
+
+        soundToggle.addEventListener('click', (e) => {
+            isMuted = !isMuted;
+            localStorage.setItem('alien_muted', isMuted);
+            updateSoundUI();
+            if(window.Game) Game.playSFX('click');
+        });
+
+        // Initialize UI
+        updateSoundUI();
+        updateMobileControls();
+        updateLandingHighScore();
+        });
+    </script>
+</body>
+</html>

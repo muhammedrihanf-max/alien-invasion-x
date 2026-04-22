@@ -1,0 +1,12 @@
+{
+  "name": "alien-invasion",
+  "version": "1.0.0",
+  "main": "index.html",
+  "scripts": {},
+  "dependencies": {
+    "@capacitor-community/admob": "^8.0.0",
+    "@capacitor/android": "^8.3.1",
+    "@capacitor/cli": "^8.3.1",
+    "@capacitor/core": "^8.3.1"
+  }
+}

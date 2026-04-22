@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Alien Invasion X</string>
+    <string name="title_activity_main">Alien Invasion X</string>
+    <string name="package_name">com.muhammedrihan.alieninvasion</string>
+    <string name="custom_url_scheme">com.muhammedrihan.alieninvasion</string>
+</resources>

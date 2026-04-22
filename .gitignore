@@ -1,0 +1,11 @@
+node_modules/
+dist/
+android/app/build/
+android/.gradle/
+*.apk
+*.aab
+*.keystore
+*.jks
+.vscode/
+.DS_Store
+*.log

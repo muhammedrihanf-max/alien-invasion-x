@@ -1,0 +1,24 @@
+/* Upgrade Notification */
+#upgrade-notification {
+    display: none;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0, 0, 0, 0.9);
+    color: #ffd700;
+    padding: 30px 60px;
+    border: 4px solid #ffd700;
+    font-family: 'Bangers', cursive;
+    font-size: 3rem;
+    text-align: center;
+    z-index: 5000;
+    box-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+    pointer-events: none;
+    animation: flashScale 0.5s infinite alternate;
+}
+
+@keyframes flashScale {
+    from { transform: translate(-50%, -50%) scale(1); opacity: 0.8; }
+    to { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+}
