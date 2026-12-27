@@ -1,12 +1,20 @@
 CACHE MANIFEST
 
-# v1.02
+# v2.00
 CACHE:
 index.html
 engine.js
+effects.js
+sound.js
+progress.js
 game.js
+bosses.js
+story.js
+ads.js
+menus.js
 images/sprites.png
 base.css
+home.css
 
 NETWORK:
 http://fonts.googleapis.com/
