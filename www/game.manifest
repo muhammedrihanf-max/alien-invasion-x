@@ -15,8 +15,9 @@ ads.js
 menus.js
 base.css
 home.css
+fonts/bangers.woff2
+fonts/outfit.woff2
 
 NETWORK:
-http://fonts.googleapis.com/
 http://www.google-analytics.com/
 http://themes.googleusercontent.com/

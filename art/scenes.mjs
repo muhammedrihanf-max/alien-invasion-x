@@ -98,6 +98,8 @@ const SCENES = {
   home: { eye: [0, -5.4, 2.6], target: [0, 1.6, -0.1], fov: 46, h: 900, light: { ...heroLight, key: [0.35, 0.8, 0.45], keyColor: [3.4, 2.7, 1.9] },
     build: () => join(ship('ship', { at: [-0.55, -1.4, 0], turn: [6, 6, -4] }), ship('ship', { swap: MIRA, at: [1.05, -0.5, 0.1], turn: [6, -4, 4] }), ...Array.from({ length: 30 }, (_, i) => alien(kinds[i * 7 % 10], { swap: FREE, scale: rand(0.36, 0.5), at: [rand(-1, 1) * (1.7 + i * 0.14), 0.8 + i * 0.42, rand(-0.5, 1.2)], turn: [rand(-4, 10), rand(-14, 14), rand(-12, 12)] }))) }
 };
+// The swarm again, wide enough that nothing is cut off, for art/banner.html. Only drawn when asked for by name.
+SCENES.banner = { ...SCENES.swarm, w: 1300, h: 1000, extra: true };
 // The first sight of each boss: from the front and a little below
 const POSE = { boss_1: [58, 0, 26], boss_2: [52, 0, 24], boss_3: [66, 0, 16], boss_4: [60, 0, 20], boss_5: [66, 0, 26], boss_6: [56, 0, 26], boss_7: [54, 0, 20], boss_8: [52, 0, 24], boss_9: [66, 0, 20], boss_10: [84, 0, 0] };
 for (const [name, [tilt, , yaw]] of Object.entries(POSE)) {
@@ -107,8 +109,8 @@ for (const [name, [tilt, , yaw]] of Object.entries(POSE)) {
 
 for (const [name, s] of Object.entries(SCENES)) {
   seed = 7 + name.length * 131 + name.charCodeAt(name.length - 1);
-  if (filter && !new RegExp(filter).test(name)) continue;
-  const w = Math.round(720 * q), h = Math.round(s.h * q);
+  if (filter ? !new RegExp(filter).test(name) : s.extra) continue;
+  const w = Math.round((s.w || 720) * q), h = Math.round(s.h * q);
   const light = await render(s.build(), mats, { w, h, spp: Math.max(16, Math.round((s.spp || 200) * q)), eye: s.eye, target: s.target, fov: s.fov, light: s.light });
   writeFileSync(`${out}/${name}.png`, png(develop(bloom(light, w, h, h * 0.014, 0.6), s.exposure || 1), w, h));
   console.log(name, w, h);

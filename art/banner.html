@@ -1,0 +1,35 @@
+<!doctype html>
+<!-- The Play Store feature graphic (1024 x 500), made from the game's own pictures.
+     banner-boss.webp is the "banner" scene of scenes.mjs. To export the graphic:
+     msedge --headless --allow-file-access-from-files --hide-scrollbars --window-size=1024,500 --screenshot=<file.png> <this file's URL> -->
+<meta charset="utf-8">
+<link rel="stylesheet" href="../www/home.css">
+<style>
+  body { width: 1024px; height: 500px; overflow: hidden; position: relative; }
+  body > * { position: absolute; }
+  .sky { left: 50%; top: 50%; width: 720px; height: 1280px; transform: translate(-50%, -50%) rotate(90deg); filter: brightness(.8); }
+  .shade { inset: 0; background: radial-gradient(circle at 770px 235px, #ff3b1f66, #ff3b1f1c 190px, transparent 330px), linear-gradient(90deg, #0b1030b0, #0b103055 45%, transparent 65%); }
+  .boss { left: 249px; top: -199px; width: 1065px; clip-path: inset(0 0 0 21%); } /* no aliens behind the title */
+  .ship { left: 268px; top: 132px; width: 370px; transform: scaleX(-1); filter: drop-shadow(0 0 22px #0b1030); }
+  svg { inset: 0; }
+  h1 { left: 44px; top: 66px; margin: 0; font-size: 128px; -webkit-text-stroke-width: 13px; filter: drop-shadow(6px 7px 0 var(--coral)); white-space: nowrap; }
+</style>
+<img class="sky" src="../www/images/scenes/sector3.webp">
+<div class="shade"></div>
+<img class="boss" src="banner-boss.webp">
+<svg width="1024" height="500">
+  <defs><filter id="g" filterUnits="userSpaceOnUse" x="0" y="0" width="1024" height="500"><feGaussianBlur stdDeviation="6"/></filter></defs>
+  <g stroke-linecap="round" id="shots"></g>
+</svg>
+<img class="ship" src="../www/images/scenes/launch.webp">
+<h1><span>Alien</span> <span>Invasion X</span></h1>
+<script>
+  // Bolts from the wings to the eye, smaller as they get further away
+  const eye = [781, 211], out = [];
+  for (const from of [[316, 392], [588, 340]]) for (const t of [.2, .47, .66, .8]) {
+    const p = (k) => [from[0] + (eye[0] - from[0]) * k, from[1] + (eye[1] - from[1]) * k];
+    const [a, b] = p(t), [c, d] = p(t + .09 * (1.2 - t)), w = 13 * (1.15 - t);
+    out.push(`<path d="M${a} ${b}L${c} ${d}" stroke="#35c8ff" stroke-width="${w * 2.2}" filter="url(#g)"/><path d="M${a} ${b}L${c} ${d}" stroke="#e8fbff" stroke-width="${w}"/>`);
+  }
+  document.getElementById('shots').innerHTML = out.join('');
+</script>

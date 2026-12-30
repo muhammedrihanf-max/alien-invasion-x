@@ -1,4 +1,8 @@
 /* Look: a pulp space comic. Ink outlines, hard shadows and paper speech bubbles over a night sky. */
+/* The fonts are part of the game, so the lettering is right without a connection. Latin letters only. */
+@font-face { font-family: Bangers; src: url(fonts/bangers.woff2) format("woff2"); }
+@font-face { font-family: Outfit; font-weight: 100 900; src: url(fonts/outfit.woff2) format("woff2"); }
+
 :root {
   --ink: #0b1030;
   --night: #17205a;
