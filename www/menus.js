@@ -1,6 +1,6 @@
 /**
  * Everything around the action: home, map, hangar, upgrades, missions, logs, settings,
- * pause, results and the radio messages.
+ * pause, results and the radio messages. The story scenes are in scenes.js.
  *
  * Every button has data-do="..." and runs the action of that name.
  */
@@ -30,7 +30,7 @@ var Menus = new function() {
     for(var i = 0; i < (max || 3); i++) html += '<i class="star' + (i < count ? ' on' : '') + '"></i>';
     return html;
   };
-  var coin = '<img class="coin" src="images/coin.png" alt="coins">';
+  var coin = '<img class="coin" src="images/icons/coin.webp" alt="coins">';
 
   // Pip's face. The eyes and the antenna light show the mood.
   function pip(mood) {
@@ -58,7 +58,9 @@ var Menus = new function() {
     g.save();
     g.translate(canvas.width / 2, canvas.height / 2);
     g.scale(k, k);
-    Effects.drawSprite(g, name, -s.w / 2, -s.h / 2, friendly);
+    // The full picture is sharper here than the small copy that the game uses
+    if(s.lit) SpriteSheet.draw(g, name, -s.w / 2, -s.h / 2, levelFrame(s));
+    else Effects.drawSprite(g, name, -s.w / 2, -s.h / 2, friendly);
     g.restore();
   }
   function paintAll(root) {
@@ -79,12 +81,13 @@ var Menus = new function() {
     d.classList.add('fresh');
     setTimeout(function() { d.classList.remove('fresh'); }, 350);
   }
+  this.openDialog = open;
   function closeAll() {
     document.querySelectorAll('dialog[open]').forEach(function(d) { d.close(); });
   }
 
   // What Esc and the Android back button do in the panels. Sheets just close.
-  var BACK = { pause: 'resume', revive: 'give-up', results: 'quit', defeat: 'quit', victory: 'quit' };
+  var BACK = { scene: 'scene-skip', pause: 'resume', revive: 'give-up', results: 'quit', defeat: 'quit', victory: 'quit' };
 
   function refresh() {
     var d = Progress.data;
@@ -103,19 +106,25 @@ var Menus = new function() {
 
   // --- Home ------------------------------------------------------------------
 
+  // The current ship turns slowly from side to side: 24 views of its 3D model in a 6 x 4 grid (see art/render-fleet.mjs)
+  var turns = {};
+  function turnSheet(sprite) {
+    if(!turns[sprite]) {
+      turns = {}; // keep only the one in use: each takes 6 MB when it is unpacked
+      (turns[sprite] = new Image()).src = 'images/craft/turn_' + sprite + '.webp';
+    }
+    return turns[sprite].complete && turns[sprite].naturalWidth ? turns[sprite] : null;
+  }
   var HomeShip = function() { this.t = 0; };
   HomeShip.prototype.step = function(dt) { this.t += dt; };
   HomeShip.prototype.draw = function(ctx) {
-    var ship = SHIPS[Progress.data.ship], s = SpriteSheet.map[ship.sprite], calm = Effects.reduced ? 0 : 1;
-    var x = Game.width / 2 + Math.sin(this.t * 0.7) * 10 * calm, y = Game.height * 0.5 + Math.sin(this.t * 1.3) * 7 * calm;
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(1.7, 1.7);
-    Effects.drawGlow(ctx, ship.glow, 0, s.h * 0.62, 30, 62 + Math.sin(this.t * 17) * 7 * calm, 0.9);
-    Effects.drawSprite(ctx, ship.sprite, -s.w / 2, -s.h / 2, true);
-    ctx.restore();
+    var ship = SHIPS[Progress.data.ship], calm = Effects.reduced ? 0 : 1, sheet = turnSheet(ship.sprite), size = 196;
+    if(!sheet) return;
+    var frame = Math.round(11.5 + Math.sin(this.t * 0.55) * 11.4 * calm), cell = sheet.naturalWidth / 6;
+    var x = Game.width / 2, y = Game.height * 0.49 + Math.sin(this.t * 1.3) * 5 * calm;
+    Effects.drawGlow(ctx, ship.glow, x, y + 24, 250, 190, 0.28);
+    ctx.drawImage(sheet, frame % 6 * cell, Math.floor(frame / 6) * cell, cell, cell, x - size / 2, y - size / 2, size, size);
   };
-
   this.showHome = function(mood) {
     closeAll();
     this.radio();
@@ -137,12 +146,14 @@ var Menus = new function() {
     talk(mood);
     Sound.setIntensity(1);
     Sound.music('menu');
-    Ads.banner('home');
+    // The very first launch begins with the story
+    if(Progress.data.unlocked === 1 && !Progress.data.stars[1]) Scenes.once('prologue', function() { Sound.setIntensity(1); Sound.music('menu'); Ads.banner('home'); });
+    else Ads.banner('home');
   };
 
   function talk(id) {
     var line = Progress.data.unlocked === 1 && !Progress.data.stars[1] ?
-      { mood: 'worried', text: "You came! I'm Pip. The fleet is gone, so it's you, me and this ship. Ready?" } : Story.line(id || 'home');
+      { mood: 'worried', text: "I'm Pip. The fleet is gone, so it's you, me and this ship. Ready?" } : Story.line(id || 'home');
     $('home').querySelector('.face').innerHTML = pip(line.mood);
     $('home').querySelector('.bubble').textContent = line.text;
   }
@@ -243,7 +254,8 @@ var Menus = new function() {
 
   function play(stage, assist) {
     selectedStage = stage;
-    startRun('campaign', stage, assist);
+    Ads.banner(null);
+    Scenes.before(stage, function() { startRun('campaign', stage, assist); });
   }
 
   // --- After a run -----------------------------------------------------------
@@ -261,9 +273,10 @@ var Menus = new function() {
     Game.paused = true;
     clearedInARow++;
     var last = run.stage === 50, ship = result.ship && SHIPS[result.ship], earned = run.coins + result.starCoins;
-    var html = '<h2 id="results-title">' + (result.boss ? BOSSES[run.stage].name + ' defeated' : 'Stage ' + run.stage + ' clear') + '</h2>' +
+    var html = '<h2 id="results-title">' + (result.boss ? BOSSES[run.stage].name + (run.stage > 20 ? ' is free' : ' defeated') : 'Stage ' + run.stage + ' clear') + '</h2>' +
       '<ul class="goals">' + goal('Clear the stage', true, 0) + goal('Take no damage', result.bits & 2, 1) +
       goal(starGoal(run.stage).text, result.bits & 4, 2) + '</ul>' +
+      (result.boss ? '<p class="last-words">' + escape(Story.LAST_WORDS[run.stage]) + '</p>' : '') +
       '<p class="tally"><span>' + (result.isRecord ? 'New record: ' : 'Score ') + number(run.score) + '</span>' +
       '<span>' + coin + '+<b id="earned">' + number(earned) + '</b></span></p>';
     if(ship) {
@@ -364,7 +377,7 @@ var Menus = new function() {
       var owned = i <= d.ships, current = i === d.ship;
       return '<article class="ship' + (current ? ' current' : '') + (owned ? '' : ' locked') + '">' +
         '<canvas data-ship="' + i + '" width="144" height="144"></canvas><div><h3>' + (owned ? ship.name : 'Unknown ship') + '</h3>' +
-        '<p>' + (owned ? '<b>' + ship.style + '.</b> ' + ship.text : 'Beat the boss of stage ' + i * 5 + ' to find it.') + '</p></div>' +
+        '<p>' + (owned ? '<b>' + ship.style + '.</b> ' + ship.text + ' <b>Overdrive:</b> ' + OVERDRIVES[ship.special].name + '.' : 'Beat the boss of stage ' + i * 5 + ' to find it.') + '</p></div>' +
         (owned ? '<button data-do="fly" data-id="' + i + '"' + (current ? ' disabled' : '') + '>' + (current ? 'Flying' : 'Fly') + '</button>' : '') + '</article>';
     }).join('');
     paintAll($('ship-list'));
@@ -392,9 +405,20 @@ var Menus = new function() {
   function buildLogs() {
     Progress.data.stats.logsRead = Story.logsFound();
     Progress.save();
-    $('log-list').innerHTML = '<p class="lead">Captain Mira flew this way before you. She left green signals behind. You have found ' + Story.logsFound() + ' of 10.</p>' +
+    var card = function(id, label, art) {
+      var known = Scenes.known(id);
+      return '<button data-do="watch" data-id="' + id + '"' + (known ? ' style="--sky:url(' + Scenes.file(SCENES[id].shots[0].sky) + ');--art:url(' + Scenes.file(art) + ')"' : ' disabled') + '>' +
+        '<span>' + (known ? escape(label) : 'Not yet seen') + '</span></button>';
+    };
+    var chapters = Object.keys(SCENES).filter(function(id) { return !SCENES[id].boss && (SCENES[id].stage !== null || Scenes.known(id)); });
+    $('log-list').innerHTML = '<h3>Scenes</h3><div class="album">' + chapters.map(function(id) {
+      var shot = SCENES[id].shots.filter(function(s) { return s.art; })[id === 'reunion' ? 1 : 0];
+      return card(id, SCENES[id].title, shot.art);
+    }).join('') + '</div><h3>Voices of the Hive</h3><div class="album faces">' + Object.keys(BOSSES).map(function(stage) {
+      return card('boss' + stage, BOSSES[stage].name, 'face_boss_' + stage / 5);
+    }).join('') + '</div><h3>Mira\'s logs</h3><p class="lead">Captain Mira flew this way before you. She left green signals behind. You have found ' + Story.logsFound() + ' of 10.</p>' +
       Story.LOGS.map(function(log, i) {
-        return Progress.data.logs[i] ? '<details' + (i === 0 ? ' open' : '') + '><summary>' + log.title + '</summary><p>' + log.text + '</p></details>' :
+        return Progress.data.logs[i] ? '<details><summary>' + log.title + '</summary><p>' + log.text + '</p></details>' :
           '<p class="missing">A signal is still blinking in the ' + (Progress.data.unlocked > sectorOf(log.stage) * 10 ? SECTORS[sectorOf(log.stage)].name : 'dark') + '.</p>';
       }).join('');
   }
@@ -462,6 +486,11 @@ var Menus = new function() {
       refresh();
     },
     logs: function() { buildLogs(); open('logs'); refresh(); },
+    watch: function(button) {
+      Scenes.play(button.dataset.id, function() { Sound.setIntensity(1); Sound.music('menu'); });
+    },
+    'scene-next': function() { Scenes.next(); },
+    'scene-skip': function() { Scenes.skip(); },
     settings: function() { buildSettings(); open('settings'); },
 
     pause: pause,
@@ -512,15 +541,19 @@ var Menus = new function() {
       resume();
     },
     victory: function() {
-      $('results').close();
-      $('ending').textContent = Story.ending();
-      open('victory');
+      Scenes.play(Story.complete() ? 'reunion' : 'signal', function() {
+        $('results').close();
+        $('ending').textContent = Story.ending();
+        Sound.setIntensity(1);
+        Sound.music('menu');
+        open('victory');
+      });
     }
   };
 
   function act(name, button) {
     Sound.unlock();
-    if(name !== 'buy' && name !== 'claim') Sound.play('click');
+    if(name !== 'buy' && name !== 'claim' && name !== 'scene-next') Sound.play('click');
     actions[name](button);
   }
 
@@ -562,7 +595,7 @@ var Menus = new function() {
   var resizeTimer = null;
   window.addEventListener('resize', function() {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(function() { if(!Game.run) Menus.showHome(); }, 200);
+    resizeTimer = setTimeout(function() { if(!Game.run && !Scenes.isOpen()) Menus.showHome(); }, 200);
   });
 
   $('music-volume').addEventListener('input', function() { Sound.setVolume('music', +this.value); });

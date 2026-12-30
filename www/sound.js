@@ -171,6 +171,11 @@ var Sound = new function() {
       hiss(sfxBus, 'bandpass', 300, 5000, t, 0.6, 0.4);
       tone(sfxBus, 'sine', 90, 35, t + 0.5, 0.7, 0.6);
     } },
+    swarm:      { gap: 0.2, play: function(t, p) { tone(sfxBus, 'triangle', 1100 * p, 420, t, 0.16, 0.12); } },
+    deflect:    { gap: 0.09, play: function(t, p) { tone(sfxBus, 'triangle', 1500 * p, 900, t, 0.07, 0.07); } },
+    launch:     { gap: 0.1, play: function(t, p) { hiss(sfxBus, 'bandpass', 700 * p, 1900, t, 0.22, 0.18); } },
+    notice:     { gap: 0.4, play: function(t) { tone(sfxBus, 'sine', 1250, 1250, t, 0.08, 0.12); tone(sfxBus, 'sine', 1250, 1250, t + 0.26, 0.08, 0.12); } },
+    vent:       { gap: 0.5, play: function(t) { hiss(sfxBus, 'bandpass', 2600, 500, t, 0.5, 0.22); } },
     warning:    { gap: 1, play: function(t) {
       for(var i = 0; i < 3; i++) {
         tone(sfxBus, 'sawtooth', 330, 330, t + i * 0.55, 0.26, 0.16, 1400);
@@ -192,6 +197,7 @@ var Sound = new function() {
     lose:       { gap: 1, play: function(t) {
       [392, 370, 330, 262].forEach(function(f, i) { tone(sfxBus, 'triangle', f, f, t + i * 0.2, 0.35, 0.22); });
     } },
+    talk:       { gap: 0.05, play: function(t, p, n) { tone(sfxBus, 'triangle', 330 * n * p, 300 * n, t, 0.05, 0.07, 1800); } },
     click:      { gap: 0.03, play: function(t) { tone(sfxBus, 'sine', 1100, 760, t, 0.05, 0.16); } },
     buy:        { gap: 0.05, play: function(t) {
       tone(sfxBus, 'triangle', 660, 660, t, 0.1, 0.22);
@@ -265,6 +271,10 @@ var Sound = new function() {
     if(t.arpSteps[s] >= 0 && (intensity >= 1 || t === TRACKS.menu)) {
       var arp = hz(root + 24 + chord[1][t.arpSteps[s]]);
       tone(musicBus, 'square', arp, arp, time, sixteenth * 1.4, 0.05, 2200);
+    }
+    if(intensity >= 3 && s % 4 === 2) { // the last phase of a boss: a high pulse against the beat
+      var high = hz(root + 36 + chord[1][s % 3]);
+      tone(musicBus, 'triangle', high, high, time, sixteenth * 1.2, 0.09, 4000);
     }
     if(t !== TRACKS.menu && intensity >= 1) {
       if(s % 8 === 0 || (intensity >= 2 && s === 10)) tone(musicBus, 'sine', 140, 42, time, 0.16, 0.75);

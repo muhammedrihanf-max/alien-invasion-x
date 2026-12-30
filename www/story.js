@@ -2,6 +2,9 @@
  * Characters and story: Pip the co-pilot, the bosses' words and the hidden logs of the lost pilot.
  */
 var Story = new function() {
+  // From stage 26 on the player knows that the ships are prisoners. Beating them sets them free.
+  this.freed = function() { return Progress.data.unlocked > 25; };
+
   // What Pip says. mood picks the face: happy, worried, wow or calm.
   var PIP = {
     graze:     ['wow',   ['Whoa, close! Near misses charge Overdrive. Stay brave!']],
@@ -11,6 +14,7 @@ var Story = new function() {
     combo:     ['wow',   ['Look at you go!', 'Are you even human?', "I'm telling everyone about this."]],
     treasure:  ['happy', ['Treasure ship! Shiny, shiny, shiny!', 'Gold on the radar. Get it!']],
     signal:    ['calm',  ["That green signal... someone left it here. Fly to it?"]],
+    escort:    ['happy', ['That one is staying! It wants to fly with us for a bit.']],
     // Results
     perfect:   ['wow',   ['Not a scratch! I had nothing to repair.', 'Zero damage. I polished the hull just to feel useful.']],
     clear:     ['happy', ['Nice flying! Stage saved. Good spot for a break, if you need one.', 'We did it! One step closer to home.',
@@ -27,22 +31,27 @@ var Story = new function() {
 
   // The first stage of each sector, and the first stage with something new
   var STAGE_LINES = {
-    1:  ['happy',   "Hi, I'm Pip! I fix things. Mostly you. Drag to fly, I'll do the shooting."],
+    1:  ['happy',   "I fix things. Mostly you. Drag to fly, I'll do the shooting."],
     2:  ['worried', 'The green ones dive at you. Step aside at the last moment.'],
     4:  ['calm',    'Golden glow means an elite. Tough, but it always drops something good.'],
     6:  ['calm',    'Past the Overlord! Nobody has flown this far since Captain Mira.'],
     8:  ['worried', 'Rocks ahead. They do not dodge, so we have to.'],
-    11: ['wow',     'The Asteroid Belt. Mira called it "the galaxy\'s junk drawer".'],
+    11: ['worried', 'New ones: they fire three in a row, all along one line. Step aside once.'],
     16: ['worried', 'New signal: they spin and shoot in circles. Look for the gaps.'],
-    21: ['wow',     "The Nebula Core. It's beautiful. Why does everything here want to eat us?"],
+    21: ['wow',     "I'll watch the view. You watch the road."],
     22: ['worried', 'Spider ships drop mines. Pop them before they pop you.'],
+    26: ['happy',   'Button is on your right wing. Say hello. It cannot, but it likes it.'],
     27: ['worried', 'Snipers! When you see the thin line, move.'],
-    31: ['calm',    "Dark Matter. My sensors are guessing. I'll guess loudly."],
-    41: ['calm',    'The Singularity. Whatever happens, I am glad it is you flying.'],
+    31: ['worried', 'That one hides the others behind a shield. It has to open sometimes. Wait for it.'],
+    32: ['calm',    "My sensors are only guessing here. I'll guess loudly."],
+    36: ['wow',     'A flying hangar! Shoot the yellow doors and nothing comes out.'],
+    41: ['worried', 'It flies like you. It shoots like you! There is a pilot in there. Wake them up.'],
+    42: ['calm',    'Whatever happens, I am glad it is you flying.'],
     49: ['worried', 'The Hive Mind is next. Mira was here. I can feel it.']
   };
 
-  var BOSS_LINES = {
+  // What a boss says at the first meeting (see scenes.js)
+  this.BOSS_LINES = {
     5:  'My shield has never been broken. Little ship, go home.',
     10: 'You smell like smoke already.',
     15: 'Every pilot is a harvest. Hold still.',
@@ -53,6 +62,26 @@ var Story = new function() {
     40: 'I burned a moon this morning. I am still hungry.',
     45: 'Kneel, and I will make it quick, as light is quick.',
     50: 'We were many. We are one. You flew with one, too. She is quiet now.'
+  };
+
+  // A few words when the fight begins
+  var BARKS = {
+    5: 'The gate stays shut.', 10: 'Come and get warm.', 15: 'Row by row by row.', 20: 'Fall.', 25: 'Where would you go?',
+    30: 'Here comes the tide.', 35: 'Do stay a while.', 40: 'Let it rain.', 45: 'Kneel.', 50: 'Join us.'
+  };
+
+  // Once the red light breaks, each boss is somebody again. Shown on the results screen.
+  this.LAST_WORDS = {
+    5:  'The gate was only ever a gate. Go through.',
+    10: 'So much fire. I only wanted to be warm.',
+    15: 'I counted every pilot I took. Give them their names back.',
+    20: 'You let go. I did not know that was allowed.',
+    25: 'It is quiet. Is this what one voice sounds like?',
+    30: 'I had a sea once. Thank you. I remember the sea.',
+    35: 'I was not holding you here, little one. I was holding on.',
+    40: 'It is going out. Good. I was so tired of burning.',
+    45: 'A king of nobody. Go. She is waiting behind the last door.',
+    50: 'Who am I? Which one of us was I?'
   };
 
   this.LOGS = [
@@ -78,7 +107,7 @@ var Story = new function() {
   this.found = function(index) {
     Progress.data.logs[index] = true;
     Progress.save();
-    Menus.radio('mira', 'calm', 'Log found: "' + this.LOGS[index].title + '". Read it in the Logs.');
+    Menus.radio('mira', 'calm', 'Log found: "' + this.LOGS[index].title + '". Read it in the Story menu.');
   };
   this.logsFound = function() { return Object.keys(Progress.data.logs).length; };
 
@@ -109,11 +138,12 @@ var Story = new function() {
   };
   this.bossLine = function(stage) {
     lastTime = performance.now() / 1000;
-    Menus.radio('boss', 'calm', BOSS_LINES[stage], BOSSES[stage].name);
+    Menus.radio('boss', 'calm', BARKS[stage], BOSSES[stage].name);
   };
+  this.complete = function() { return this.logsFound() === this.LOGS.length; };
   this.ending = function() {
-    return this.logsFound() === this.LOGS.length ?
-      "The voice falls silent. One by one, the ships turn their lights back on and drift apart, free. In the quiet, Pip picks up a weak green signal. 'Took you long enough,' says Captain Mira Sol." :
-      "The voice falls silent and the ships drift apart, free. Far away, a weak green signal is still blinking. Pip will not stop looking at it. Find all of Mira's logs to follow it.";
+    return this.complete() ? 'You broke the voice, found all ten logs and brought Captain Mira home.' :
+      'You broke the voice, and every ship is free. Mira is still out there. You have ' + this.logsFound() +
+      ' of her 10 logs. Find the rest, then come back to the Hive Mind and follow her signal.';
   };
 };

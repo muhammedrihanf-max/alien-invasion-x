@@ -15,15 +15,22 @@ For new 3D-modelled art (ships, bosses, power-ups, icons), use the `sculta` skil
 ## Project
 
 - Vanilla JavaScript space shooter in `www/`, wrapped for Android with Capacitor. There is no build step for the web code.
-- Scripts load in this order: `engine.js`, `effects.js`, `sound.js`, `progress.js`, `game.js`, `bosses.js`, `story.js`, `ads.js`, `menus.js` (all in `www/`).
+- Scripts load in this order: `engine.js`, `effects.js`, `sound.js`, `progress.js`, `game.js`, `bosses.js`, `story.js`, `scenes.js`, `ads.js`, `menus.js` (all in `www/`).
 - `engine.js`: game loop, input, sprites, boards, collision.
 - `effects.js`: glow, rim light and nebula fog, baked once and reused. Keep fog cool and dark; pink and red are for enemy fire.
 - `sound.js`: sound effects and music, made in code (no audio files).
 - `progress.js`: the versioned save, upgrades, missions, stars and records. Change the save format only with a migration.
 - `game.js`: ships, enemies, attacks, waves, `Level`, player, pickups, HUD. Difficulty is set by `toughness`, `bulletSpeed`, `heat` (endless only) and `campaignWave`.
-- `bosses.js`: the ten bosses. `story.js`: Pip's lines and Captain Mira's logs.
+- `bosses.js`: the ten bosses. All bosses are drawn from parts; the Hive Mind has a finale (`startFinale`) that cannot be lost; `art/render-fleet.mjs` prints where each part belongs, for the table in `game.js`. `story.js`: Pip's radio lines, boss lines and last words, Captain Mira's logs.
+- `scenes.js`: the story scenes (data) and their player. Each scene plays once (`Progress.firstTime('scene_' + id)`) and can be watched again in the Story menu. `STORY.md` is the readable script; keep both in step.
+- `COMBAT-PLAN.md`: the plan for formations, attacks, weapons, bosses and model animation, with the build order. Update it when a step is built or a number changes.
 - `ads.js`: AdMob. No ad starts by itself; rewarded ads run only when the player asks. Never load the live ad IDs in tests.
 - `menus.js`, `index.html`, `home.css`: all screens, as `<dialog>` elements.
-- `art/models.mjs`: Sculta sources of the power-up, coin, asteroid and treasure pictures.
+- `art/props.mjs`: small models (coin, capsules, rocks, mine, sickle, orb, lava, portal, leg, treasure ship) and the menu icons (`icon_*`, packed without that prefix into `www/images/icons`). `art/blast.py`: explosions and smoke. All others go to `www/images/props`. They are `small` sprites: finished on the title screen, never dropped. Play their loops with `loopFrame` or `swayFrame`.
+- `art/fleet.mjs` (3D models of all ships, enemies and bosses), `art/kit.mjs` (parts), `art/tracer.mjs` (path tracer), `art/scenes.mjs` (story scenes), `art/space.py` (skies). To change the art: `node art/render-fleet.mjs <folder> 1 "<name>"` or `node art/scenes.mjs <folder> 1 "<name>"` or `python art/space.py <folder>`, then `python art/pack.py <folder> www/images/craft` (or `www/images/scenes`). Use quality 0.3 for drafts.
+- Models can take a pose and be split into layers (`COMBAT-PLAN.md` 7.1). Craft pictures are prepared per stage: a new sprite must be named by `prepareCraft` in `game.js`, or it is finished in the middle of play.
+- Enemy sheets have five frames (banking left to right; `CENTER` is level), then three warning pictures, the shot and the freed ship (`sprites[name].freed`). The spinner has 5 and the heavy 21. Player ships have nine banking frames (`sprites[name].level` = 4), then three that open for Overdrive; the Pioneer has two more for its guns. Use `levelFrame(s)` and `leanFrame(lean, s)`, never a fixed number. Their light is in the picture, so the painted rim light skips them.
+- Warden, Carrier and Echo (`own: true` in `ENEMIES`) act by themselves in `Enemy.act`, not through the director; `guestAt` decides where they fly. The Carrier's drones share the Hornet's pictures (`enemy_drone`). Allies are `Ally` with a formation from `ALLY_FORMS`.
+- Each ship's shots, kick and Overdrive are in `SHIPS` and `OVERDRIVES` in `game.js`; shot pictures are in `SHOTS` in `effects.js`. The four Overdrives must stay within 10% of each other in damage (`COMBAT-PLAN.md` 5.3).
 - The virtual canvas is 320 wide and 480 to 680 high (`Game.height`, set by `Game.fit()`), so never hard-code 480. Both touch and keyboard must keep working.
 - Playtest gameplay changes in a browser at a phone viewport before calling them done.

@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b1030">
   <title>Alien Invasion X</title>
   <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="home.css?v=2.0">
+  <link rel="stylesheet" href="home.css?v=2.1">
 </head>
 <body>
   <!-- The game. It also draws the background of the home screen. -->
@@ -23,7 +23,7 @@
 
   <main id="home" hidden>
     <div class="bar">
-      <span class="amount coins"><img src="images/coin.png" alt="Coins"><b data-show="coins">0</b></span>
+      <span class="amount coins"><img src="images/icons/coin.webp" alt="Coins"><b data-show="coins">0</b></span>
       <span class="amount stars"><i class="star on" role="img" aria-label="Stars"></i><b data-show="stars">0</b></span>
       <button class="round" data-do="settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/></svg></button>
     </div>
@@ -37,12 +37,12 @@
     <div class="launch">
       <button id="play-now" class="big" data-do="play-next">Play</button>
       <nav id="home-nav" aria-label="Menu">
-        <button data-do="map"><img src="images/asteroid_3.png" alt="">Map</button>
+        <button data-do="map"><img src="images/icons/asteroid.webp" alt="">Map</button>
         <button data-do="hangar"><canvas data-ship="current" width="96" height="96"></canvas>Hangar</button>
-        <button data-do="upgrades"><img src="images/power.png" alt="">Upgrades<i class="dot" hidden></i></button>
-        <button data-do="missions"><img src="images/treasure.png" alt="">Missions<i class="dot" hidden></i></button>
-        <button data-do="endless"><img src="images/nova.png" alt="">Endless</button>
-        <button data-do="logs"><i class="signal"></i>Logs<i class="dot" hidden></i></button>
+        <button data-do="upgrades"><img src="images/icons/power.webp" alt="">Upgrades<i class="dot" hidden></i></button>
+        <button data-do="missions"><img src="images/icons/treasure.webp" alt="">Missions<i class="dot" hidden></i></button>
+        <button data-do="endless"><img src="images/icons/nova.webp" alt="">Endless</button>
+        <button data-do="logs"><i class="signal"></i>Story<i class="dot" hidden></i></button>
       </nav>
     </div>
   </main>
@@ -58,15 +58,15 @@
     <div class="scroll" id="ship-list"></div>
   </dialog>
   <dialog id="upgrades" class="sheet" aria-labelledby="upgrades-title">
-    <header><h2 id="upgrades-title">Upgrades</h2><span class="amount coins"><img src="images/coin.png" alt="Coins"><b data-show="coins">0</b></span><button class="round close" data-do="close" aria-label="Close"></button></header>
+    <header><h2 id="upgrades-title">Upgrades</h2><span class="amount coins"><img src="images/icons/coin.webp" alt="Coins"><b data-show="coins">0</b></span><button class="round close" data-do="close" aria-label="Close"></button></header>
     <div class="scroll" id="upgrade-list"></div>
   </dialog>
   <dialog id="missions" class="sheet" aria-labelledby="missions-title">
-    <header><h2 id="missions-title">Missions</h2><span class="amount coins"><img src="images/coin.png" alt="Coins"><b data-show="coins">0</b></span><button class="round close" data-do="close" aria-label="Close"></button></header>
+    <header><h2 id="missions-title">Missions</h2><span class="amount coins"><img src="images/icons/coin.webp" alt="Coins"><b data-show="coins">0</b></span><button class="round close" data-do="close" aria-label="Close"></button></header>
     <div class="scroll"><p class="lead">Missions have no time limit. They wait for you.</p><div id="mission-list"></div></div>
   </dialog>
   <dialog id="logs" class="sheet" aria-labelledby="logs-title">
-    <header><h2 id="logs-title">Mira's logs</h2><button class="round close" data-do="close" aria-label="Close"></button></header>
+    <header><h2 id="logs-title">Story</h2><button class="round close" data-do="close" aria-label="Close"></button></header>
     <div class="scroll" id="log-list"></div>
   </dialog>
   <dialog id="settings" class="sheet" aria-labelledby="settings-title">
@@ -121,6 +121,16 @@
     <button class="big" data-do="quit" autofocus>Go home</button>
   </dialog>
 
+  <!-- Story scenes. A tap anywhere goes on. -->
+  <dialog id="scene" aria-label="Story scene">
+    <div id="scene-view"></div>
+    <div id="scene-title"></div>
+    <div id="scene-caption" aria-hidden="true"><b id="scene-name"></b><p id="scene-text"></p></div>
+    <p id="scene-live" class="sr" role="status"></p>
+    <button id="scene-next" data-do="scene-next" aria-label="Continue" autofocus></button>
+    <button id="scene-skip" class="quiet" data-do="scene-skip">Skip</button>
+  </dialog>
+
   <script src="engine.js"></script>
   <script src="effects.js"></script>
   <script src="sound.js"></script>
@@ -128,6 +138,7 @@
   <script src="game.js"></script>
   <script src="bosses.js"></script>
   <script src="story.js"></script>
+  <script src="scenes.js"></script>
   <script src="ads.js"></script>
   <script src="menus.js"></script>
 </body>

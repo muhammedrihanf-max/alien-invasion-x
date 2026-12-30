@@ -113,7 +113,10 @@ var Game = new function() {
     requestAnimationFrame(Game.loop);
     var realDt = Math.min(MAX_DT, Math.max(0, (now - lastTime) / 1000));
     lastTime = now;
-    if(Game.running) Game.frame(realDt, now);
+    if(Game.running) {
+      Effects.work();
+      Game.frame(realDt, now);
+    }
   };
 
   this.frame = function(realDt, now) {
@@ -155,7 +158,7 @@ var SpriteSheet = new function() {
 
   this.load = function(spriteData, callback) {
     this.map = spriteData;
-    var sheetsToLoad = { 'default': 'images/sprites.png' };
+    var sheetsToLoad = {};
 
     // Collect all unique sheets or individual images
     for(var s in spriteData) {
@@ -179,7 +182,7 @@ var SpriteSheet = new function() {
 
   this.draw = function(ctx, sprite, x, y, frame) {
     var s = this.map[sprite];
-    var img = s && this.sheets[s.sheet || 'default'];
+    var img = s && this.sheets[s.sheet];
     if(!img || !img.naturalWidth) return;
 
     // Use sw/sh for source dimensions if available, otherwise fallback to w/h
@@ -227,7 +230,7 @@ var GameBoard = function() {
 
   // Draw all the objects, lowest layer first
   this.draw = function(ctx) {
-    for(var layer = 0; layer < 3; layer++) {
+    for(var layer = -1; layer < 3; layer++) {
       for(var i = 0; i < this.objects.length; i++) {
         var obj = this.objects[i];
         if((obj.layer || 0) === layer) obj.draw(ctx);
