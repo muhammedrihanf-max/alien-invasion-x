@@ -7,14 +7,6 @@ var Story = new function() {
 
   // What Pip says. mood picks the face: happy, worried, wow or calm.
   var PIP = {
-    graze:     ['wow',   ['Whoa, close! Near misses charge Overdrive. Stay brave!']],
-    overdrive: ['wow',   ["Overdrive is ready! Tap the button and hold on to something."]],
-    danger:    ['worried', ["One life left. Slow down, you've got this.", 'Ouch. Breathe. Watch the gaps, not the shots.',
-                            "I'm holding the hull together with tape. Careful!"]],
-    combo:     ['wow',   ['Look at you go!', 'Are you even human?', "I'm telling everyone about this."]],
-    treasure:  ['happy', ['Treasure ship! Shiny, shiny, shiny!', 'Gold on the radar. Get it!']],
-    signal:    ['calm',  ["That green signal... someone left it here. Fly to it?"]],
-    escort:    ['happy', ['That one is staying! It wants to fly with us for a bit.']],
     // Results
     perfect:   ['wow',   ['Not a scratch! I had nothing to repair.', 'Zero damage. I polished the hull just to feel useful.']],
     clear:     ['happy', ['Nice flying! Stage saved. Good spot for a break, if you need one.', 'We did it! One step closer to home.',
@@ -29,25 +21,19 @@ var Story = new function() {
                           'Try a new ship today? They all fly differently.', 'Welcome back! Everything is just where you left it.']]
   };
 
-  // The first stage of each sector, and the first stage with something new
-  var STAGE_LINES = {
-    1:  ['happy',   "I fix things. Mostly you. Drag to fly, I'll do the shooting."],
-    2:  ['worried', 'The green ones dive at you. Step aside at the last moment.'],
-    4:  ['calm',    'Golden glow means an elite. Tough, but it always drops something good.'],
-    6:  ['calm',    'Past the Overlord! Nobody has flown this far since Captain Mira.'],
-    8:  ['worried', 'Rocks ahead. They do not dodge, so we have to.'],
-    11: ['worried', 'New ones: they fire three in a row, all along one line. Step aside once.'],
-    16: ['worried', 'New signal: they spin and shoot in circles. Look for the gaps.'],
-    21: ['wow',     "I'll watch the view. You watch the road."],
-    22: ['worried', 'Spider ships drop mines. Pop them before they pop you.'],
-    26: ['happy',   'Button is on your right wing. Say hello. It cannot, but it likes it.'],
-    27: ['worried', 'Snipers! When you see the thin line, move.'],
-    31: ['worried', 'That one hides the others behind a shield. It has to open sometimes. Wait for it.'],
-    32: ['calm',    "My sensors are only guessing here. I'll guess loudly."],
-    36: ['wow',     'A flying hangar! Shoot the yellow doors and nothing comes out.'],
-    41: ['worried', 'It flies like you. It shoots like you! There is a pilot in there. Wake them up.'],
-    42: ['calm',    'Whatever happens, I am glad it is you flying.'],
-    49: ['worried', 'The Hive Mind is next. Mira was here. I can feel it.']
+  // Shown once on the stage card, before the first enemy arrives. Nothing may cover the fight itself.
+  var TIPS = {
+    1:  'Drag to fly. Your ship shoots by itself.',
+    2:  'Green ones dive at you. Step aside at the last moment.',
+    4:  'A golden glow means tough, with a good prize inside.',
+    8:  'Rocks do not dodge, so you have to.',
+    11: 'New ones fire three shots along one line. Step aside once.',
+    16: 'New ones spin and shoot in circles. Look for the gaps.',
+    22: 'Spider ships drop mines. Pop them first.',
+    27: 'Snipers! When you see the thin line, move.',
+    31: 'A shield ship hides the others. Hit it when it opens.',
+    36: 'A flying hangar! Shoot its yellow doors.',
+    41: 'Echo flies and shoots like you. Free the pilot.'
   };
 
   // What a boss says at the first meeting (see scenes.js)
@@ -64,7 +50,7 @@ var Story = new function() {
     50: 'We were many. We are one. You flew with one, too. She is quiet now.'
   };
 
-  // A few words when the fight begins
+  // A few words on the stage card before the fight
   var BARKS = {
     5: 'The gate stays shut.', 10: 'Come and get warm.', 15: 'Row by row by row.', 20: 'Fall.', 25: 'Where would you go?',
     30: 'Here comes the tide.', 35: 'Do stay a while.', 40: 'Let it rain.', 45: 'Kneel.', 50: 'Join us.'
@@ -107,11 +93,10 @@ var Story = new function() {
   this.found = function(index) {
     Progress.data.logs[index] = true;
     Progress.save();
-    Menus.radio('mira', 'calm', 'Log found: "' + this.LOGS[index].title + '". Read it in the Story menu.');
   };
   this.logsFound = function() { return Object.keys(Progress.data.logs).length; };
 
-  var lastSaid = {}, lastTime = -99;
+  var lastSaid = {};
   function line(id) {
     var list = PIP[id][1], i = Math.floor(Math.random() * list.length);
     if(list.length > 1 && i === lastSaid[id]) i = (i + 1) % list.length; // no line twice in a row
@@ -120,25 +105,11 @@ var Story = new function() {
   }
   this.line = line;
 
-  // During play Pip speaks rarely, so that it stays welcome. important lines always play.
-  this.say = function(id, important) {
-    var now = performance.now() / 1000;
-    if(!important && now - lastTime < 14) return;
-    lastTime = now;
-    var l = line(id);
-    Menus.radio('pip', l.mood, l.text);
-  };
-  this.stageLine = function(stage) {
-    var l = STAGE_LINES[stage];
-    // Each stage line is told once; a retry goes straight to the action
-    if(!l || !Progress.firstTime('stage' + stage)) return;
-    lastTime = performance.now() / 1000;
-    var keys = stage === 1 && matchMedia('(pointer: fine)').matches;
-    Menus.radio('pip', l[0], keys ? l[1].replace(/Drag.*/, 'Arrow keys to fly, Space to shoot. Or just drag.') : l[1]);
-  };
-  this.bossLine = function(stage) {
-    lastTime = performance.now() / 1000;
-    Menus.radio('boss', 'calm', BARKS[stage], BOSSES[stage].name);
+  // The extra line on the stage card: a boss's words, or a tip the first time. A retry has no tip.
+  this.cardLine = function(stage) {
+    if(BARKS[stage]) return '\u201c' + BARKS[stage] + '\u201d';
+    if(!TIPS[stage] || !Progress.firstTime('stage' + stage)) return '';
+    return stage === 1 && matchMedia('(pointer: fine)').matches ? 'Arrow keys to fly, Space to shoot. Or just drag.' : TIPS[stage];
   };
   this.complete = function() { return this.logsFound() === this.LOGS.length; };
   this.ending = function() {

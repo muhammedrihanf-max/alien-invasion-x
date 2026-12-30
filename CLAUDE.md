@@ -21,11 +21,12 @@ For new 3D-modelled art (ships, bosses, power-ups, icons), use the `sculta` skil
 - `sound.js`: sound effects and music, made in code (no audio files).
 - `progress.js`: the versioned save, upgrades, missions, stars and records. Change the save format only with a migration.
 - `game.js`: ships, enemies, attacks, waves, `Level`, player, pickups, HUD. Difficulty is set by `toughness`, `bulletSpeed`, `heat` (endless only) and `campaignWave`.
-- `bosses.js`: the ten bosses. All bosses are drawn from parts; the Hive Mind has a finale (`startFinale`) that cannot be lost; `art/render-fleet.mjs` prints where each part belongs, for the table in `game.js`. `story.js`: Pip's radio lines, boss lines and last words, Captain Mira's logs.
+- `bosses.js`: the ten bosses. All bosses are drawn from parts; the Hive Mind has a finale (`startFinale`) that cannot be lost; `art/render-fleet.mjs` prints where each part belongs, for the table in `game.js`. `story.js`: Pip's lines in the menus, tips and boss words on the stage card, last words, Captain Mira's logs. Never put a message box over the fight: tips go on the stage card before the first enemy, and anything during play is a short `popup`.
 - `scenes.js`: the story scenes (data) and their player. Each scene plays once (`Progress.firstTime('scene_' + id)`) and can be watched again in the Story menu. `STORY.md` is the readable script; keep both in step.
 - `COMBAT-PLAN.md`: the plan for formations, attacks, weapons, bosses and model animation, with the build order. Update it when a step is built or a number changes.
 - `ads.js`: AdMob, and Google's consent form for Europe (made in AdMob, Privacy & messaging). `privacy.html` is the public privacy policy (GitHub Pages); update it when the game or its ads use other data. No ad starts by itself; rewarded ads run only when the player asks. Never load the live ad IDs in tests.
 - `menus.js`, `index.html`, `home.css`: all screens, as `<dialog>` elements.
+- Release builds are shrunk by R8, debug builds are not. Test ads, saving and full screen in a release build before each upload.
 - `www/fonts/`: Bangers and Outfit (one file for all weights), Latin letters only. The game must work offline, so never load fonts from the web. Another alphabet needs more font files.
 - `art/banner.html`: the Play Store feature graphic; its first lines say how to export it.
 - `art/props.mjs`: small models (coin, capsules, rocks, mine, sickle, orb, lava, portal, leg, treasure ship) and the menu icons (`icon_*`, packed without that prefix into `www/images/icons`). `art/blast.py`: explosions and smoke. All others go to `www/images/props`. They are `small` sprites: finished on the title screen, never dropped. Play their loops with `loopFrame` or `swayFrame`.

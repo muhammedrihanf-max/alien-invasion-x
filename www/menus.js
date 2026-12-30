@@ -1,13 +1,13 @@
 /**
  * Everything around the action: home, map, hangar, upgrades, missions, logs, settings,
- * pause, results and the radio messages. The story scenes are in scenes.js.
+ * pause and results. The story scenes are in scenes.js.
  *
  * Every button has data-do="..." and runs the action of that name.
  */
 var Menus = new function() {
   var $ = function(id) { return document.getElementById(id); };
   var MOVES = matchMedia('(pointer: fine)').matches; // mouse and keyboard
-  var clearedInARow = 0, selectedStage = 1, radioTimer = null, radioUntil = 0, countTimer = null, cardTimer = null;
+  var clearedInARow = 0, selectedStage = 1, countTimer = null, cardTimer = null;
 
   var PERKS = {
     damage:  ['Hot barrels', '+20% damage'],
@@ -47,10 +47,6 @@ var Menus = new function() {
       '<rect x="5" y="10" width="42" height="36" rx="15" fill="#e9eeff"/><rect x="9" y="15" width="34" height="23" rx="11" fill="#7fdcff"/>' +
       '<g fill="none" stroke="#0b1030" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' + eyes + '</g></svg>';
   }
-  var MIRA = '<svg viewBox="0 0 52 52" role="img" aria-label="Captain Mira"><circle cx="26" cy="24" r="19" fill="#1c6b46"/>' +
-    '<path d="M9 52q2-14 17-14t17 14z" fill="#1c6b46"/><path d="M12 22q0-13 14-13t14 13v4q0 9-14 9T12 26z" fill="#8dffbd"/>' +
-    '<path d="M17 21q3-5 9-6" fill="none" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/></svg>';
-
   // Ships and bosses come from the game's own sprites
   function paint(canvas, name, friendly) {
     var s = SpriteSheet.map[name], g = canvas.getContext('2d'), k = Math.min(canvas.width / s.w, canvas.height / s.h) * 0.94;
@@ -127,7 +123,6 @@ var Menus = new function() {
   };
   this.showHome = function(mood) {
     closeAll();
-    this.radio();
     Game.run = null;
     Game.boss = null;
     Game.stage = Progress.data.unlocked;
@@ -160,9 +155,8 @@ var Menus = new function() {
 
   // --- During play -----------------------------------------------------------
 
-  this.runStarted = function(run) {
+  this.runStarted = function(run, line) {
     closeAll();
-    this.radio();
     $('home').hidden = true;
     $('hud').hidden = false;
     document.body.classList.add('in-game');
@@ -174,11 +168,11 @@ var Menus = new function() {
     card.querySelector('strong').textContent = run.mode === 'endless' ? 'Endless flight' : (boss ? boss.name : 'Stage ' + run.stage);
     card.querySelector('span').textContent = run.mode === 'endless' ? 'Best: wave ' + (Progress.data.best.endless || 1) :
       (boss ? 'Beware of the ' + boss.power : SECTORS[sectorOf(run.stage)].name);
+    card.querySelector('p').textContent = line;
     card.hidden = false;
     card.classList.toggle('boss', !!boss);
     clearTimeout(cardTimer);
-    cardTimer = setTimeout(function() { card.hidden = true; }, 1700);
-    if(run.mode === 'campaign') Story.stageLine(run.stage);
+    cardTimer = setTimeout(function() { card.hidden = true; }, line ? 2900 : 1700);
   };
 
   var shownCharge = -1;
@@ -194,20 +188,7 @@ var Menus = new function() {
   };
   Game.onSpecial = function() {
     if(!Game.run || Game.paused || !Game.player) return;
-    if(!$('overdrive').disabled) Menus.radio(); // the hint is done, show the boss's health again
     Game.player.startOverdrive();
-  };
-
-  // A short message at the top of the screen. Without arguments: hide it.
-  this.radio = function(who, mood, text, name) {
-    var box = $('radio');
-    clearTimeout(radioTimer);
-    if(!who) { box.className = ''; return; }
-    var face = who === 'pip' ? pip(mood) : (who === 'mira' ? MIRA : '<canvas width="104" height="104"></canvas>');
-    box.innerHTML = '<span class="face">' + face + '</span><p>' + (name ? '<b>' + escape(name) + '</b> ' : '') + escape(text) + '</p>';
-    if(who === 'boss') paint(box.querySelector('canvas'), Game.boss.sprite, false);
-    box.className = 'on ' + who;
-    radioTimer = setTimeout(function() { box.className = ''; }, 1800 + text.length * 42); // time enough to read it
   };
 
   function pause() {

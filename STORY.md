@@ -1,6 +1,6 @@
 # Alien Invasion X: the script
 
-The lines in the game live in `www/scenes.js` (scenes) and `www/story.js` (radio lines, logs, last words). Change them there, then update this copy.
+The lines in the game live in `www/scenes.js` (scenes) and `www/story.js` (tips and boss words on the stage card, logs, last words). Change them there, then update this copy.
 
 ## The idea
 

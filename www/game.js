@@ -251,7 +251,6 @@ Run.prototype.addKill = function(enemy) {
   if(this.multiplier() > before) {
     Sound.play('combo', this.multiplier());
     popup('x' + this.multiplier() + ' COMBO', Game.width / 2, Game.height * 0.36, '#ffd75e', 22);
-    if(this.multiplier() === 3) Story.say('combo');
   }
 };
 
@@ -262,7 +261,7 @@ Run.prototype.addCharge = function(amount) {
   if(before < 100 && this.charge >= 100) {
     Sound.play('ready');
     Menus.overdriveReady(true);
-    if(Progress.firstTime('overdrive')) Story.say('overdrive', true);
+    if(Progress.firstTime('overdrive')) popup('OVERDRIVE READY!', Game.width / 2, Game.height * 0.5, '#ffd75e', 22);
   }
 };
 
@@ -302,7 +301,9 @@ var startRun = function(mode, stage, assist) {
     board.add(new Ally('falcon', -1));
     if(stage > 20) board.add(new Ally(stage > 25 ? 'button' : 'falcon', 1));
   }
-  board.add(new Level(mode === 'endless' ? endlessWave : campaignWave));
+  var level = board.add(new Level(mode === 'endless' ? endlessWave : campaignWave));
+  var line = mode === 'campaign' ? Story.cardLine(stage) : '';
+  if(line) level.pause = 2.8; // time to read it before anything flies in
   prepareCraft(mode);
   Game.setBoard(4, new Hud());
 
@@ -310,7 +311,7 @@ var startRun = function(mode, stage, assist) {
   Game.running = true;
   Sound.music(mode === 'campaign' && stage % 5 === 0 ? 'boss' : SECTORS[sectorOf(stage)].music);
   Sound.setIntensity(1);
-  Menus.runStarted(Game.run);
+  Menus.runStarted(Game.run, line);
 };
 
 // Tells the effects which craft this stage needs, or the next waves of an endless flight
@@ -835,7 +836,7 @@ Level.prototype.step = function(dt) {
   if(this.t >= this.beaconAt) {
     this.beaconAt = Infinity;
     board.add(new Beacon(Story.logAt(run.stage)));
-    Story.say('signal', true);
+    popup('GREEN SIGNAL!', Game.width / 2, Game.height * 0.36, '#8dffbd', 20);
   }
 
   var waiting = [], busy = 0, left = 0, last;
@@ -1286,7 +1287,7 @@ PlayerShip.prototype.hit = function(side) {
     board.add(new Explosion(cx, cy, 1.6));
     board.add(new Delay(1, loseGame));
   } else if(run.lives === 1) {
-    Story.say('danger');
+    popup('LAST LIFE!', cx, cy - 30, '#ff9db0', 18);
   }
 };
 
@@ -1896,7 +1897,7 @@ Enemy.prototype.die = function() {
     // Every 20th one stays for a while, and so does each Echo: it is a pilot who remembers how to fly
     if(!this.small && (run.freed % 20 === 0 || this.memory) && escorts(board).length < 2) {
       board.add(new Ally('escort', escorts(board).some(function(a) { return a.side > 0; }) ? -1 : 1, this));
-      if(Progress.firstTime('escort')) Story.say('escort', true);
+      if(Progress.firstTime('escort')) popup('A NEW FRIEND!', cx, cy, '#8dffc8', 16);
     } else board.add(new Freed(this));
     burst(board, cx, cy, ['#8dffc8', '#ffffff', '#5fe0a8'], big ? 16 : 8, big ? 150 : 110);
   } else {
@@ -1979,7 +1980,7 @@ var hurtOrGraze = function(shot) {
     Sound.play('graze');
     spark(shot.board, shot.x + 6, shot.y + 6, '#aef4ff', dx * 3, dy * 3, 0.3, 3);
     spark(shot.board, shot.x + 6, shot.y + 6, '#ffffff', dx * 4, dy * 2, 0.25, 2);
-    if(!Progress.data.hints.graze && run.charge > 8 && Progress.firstTime('graze')) Story.say('graze', true);
+    if(!Progress.data.hints.graze && run.charge > 8 && Progress.firstTime('graze')) popup('CLOSE! OVERDRIVE UP', Game.width / 2, p.y - 24, '#aef4ff', 15);
   }
 };
 
@@ -2128,7 +2129,7 @@ var Treasure = function() {
   this.spill = 5; // coins that fall out while it is hit; the others come at the end
   this.open = 0;
   Sound.play('treasure');
-  Story.say('treasure');
+  popup('TREASURE!', Game.width / 2, Game.height * 0.36, '#ffd75e', 22);
 };
 Treasure.prototype = new Sprite();
 Treasure.prototype.type = OBJECT_ENEMY;
@@ -2194,6 +2195,7 @@ Beacon.prototype.step = function(dt) {
     this.board.add(new Shockwave(this.x + 13, this.y + 13, '140,255,190'));
     Sound.play('powerup');
     Story.found(this.log);
+    popup('LOG FOUND!', this.x + 13, this.y, '#8dffbd', 18);
   }
 };
 Beacon.prototype.draw = function(ctx) {

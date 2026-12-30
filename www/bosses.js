@@ -515,7 +515,6 @@ Boss.prototype.step = function(dt) {
     if(this.y >= homeY - 4) {
       this.locked = false;
       this.arrived = this.t;
-      Story.bossLine(this.stage);
     }
     return;
   }
