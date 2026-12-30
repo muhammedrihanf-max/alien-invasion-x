@@ -19,3 +19,6 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 -renamesourcefileattribute SourceFile
+
+# Google Play looks for this call by name to see that the app draws edge to edge
+-keep class androidx.activity.EdgeToEdge { public static *** enable(...); }
