@@ -21,4 +21,7 @@
 -renamesourcefileattribute SourceFile
 
 # Google Play looks for this call by name to see that the app draws edge to edge
+# (with its original parameter types, or the call is not recognised)
 -keep class androidx.activity.EdgeToEdge { public static *** enable(...); }
+-keepnames class androidx.activity.ComponentActivity
+-keepnames class androidx.activity.SystemBarStyle

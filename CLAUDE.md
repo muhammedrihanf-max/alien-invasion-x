@@ -26,7 +26,7 @@ For new 3D-modelled art (ships, bosses, power-ups, icons), use the `sculta` skil
 - `COMBAT-PLAN.md`: the plan for formations, attacks, weapons, bosses and model animation, with the build order. Update it when a step is built or a number changes.
 - `ads.js`: AdMob, and Google's consent form for Europe (made in AdMob, Privacy & messaging). `privacy.html` is the public privacy policy (GitHub Pages); update it when the game or its ads use other data. No ad starts by itself; rewarded ads run only when the player asks. Never load the live ad IDs in tests.
 - `menus.js`, `index.html`, `home.css`: all screens, as `<dialog>` elements.
-- Release builds are shrunk by R8, debug builds are not. Test ads, saving and full screen in a release build before each upload.
+- Release builds are shrunk by R8, debug builds are not. Test ads, saving and full screen in a release build before each upload. The Android Gradle plugin is version 9 with switches in `android/gradle.properties` for Capacitor 8; without `strictFullModeForKeepRules=false` the release build crashes when it opens.
 - `www/fonts/`: Bangers and Outfit (one file for all weights), Latin letters only. The game must work offline, so never load fonts from the web. Another alphabet needs more font files.
 - `art/banner.html`: the Play Store feature graphic; its first lines say how to export it.
 - `art/props.mjs`: small models (coin, capsules, rocks, mine, sickle, orb, lava, portal, leg, treasure ship) and the menu icons (`icon_*`, packed without that prefix into `www/images/icons`). `art/blast.py`: explosions and smoke. All others go to `www/images/props`. They are `small` sprites: finished on the title screen, never dropped. Play their loops with `loopFrame` or `swayFrame`.
