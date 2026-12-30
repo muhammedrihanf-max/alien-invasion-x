@@ -429,6 +429,7 @@ var Menus = new function() {
     $('sfx-volume').value = Sound.volumes.sfx;
     $('mute').checked = Sound.muted;
     $('reduce-effects').checked = Effects.reduced;
+    $('ad-privacy').hidden = !Ads.privacyOptions;
     $('records').innerHTML = [['Best score', number(b.score)], ['Longest combo', b.combo], ['Endless wave', b.endless], ['Stars', Progress.totalStars() + ' of 150']]
       .map(function(r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('');
   }
@@ -448,6 +449,7 @@ var Menus = new function() {
       $('home').querySelector('.bubble').textContent = 'Endless flights open after the first boss, on stage 5.';
     },
     talk: function() { talk(); },
+    'ad-privacy': function() { Ads.showPrivacyOptions(); },
     close: function(button) { button.closest('dialog').close(); },
 
     map: function() {

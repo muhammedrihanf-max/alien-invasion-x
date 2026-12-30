@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b1030">
   <title>Alien Invasion X</title>
   <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="home.css?v=2.1">
+  <link rel="stylesheet" href="home.css?v=2.2">
 </head>
 <body>
   <!-- The game. It also draws the background of the home screen. -->
@@ -76,6 +76,7 @@
       <label class="row">Sound effects <input type="range" id="sfx-volume" min="0" max="1" step="0.050"></label>
       <label class="row">Mute everything <input type="checkbox" id="mute"></label>
       <label class="row">Reduce shake and flashes <input type="checkbox" id="reduce-effects"></label>
+      <button id="ad-privacy" data-do="ad-privacy" hidden>Ad privacy choices</button>
       <h3>How to play</h3>
       <ul class="how">
         <li><b>Move:</b> drag anywhere, or use the arrow keys or WASD.</li>
@@ -87,6 +88,7 @@
       </ul>
       <h3>Your records</h3>
       <dl id="records"></dl>
+      <p class="credits"><a href="https://muhammedrihanf-max.github.io/alien-invasion-x/privacy.html" target="_blank" rel="noopener">Privacy policy</a></p>
       <p class="credits">Alien Invasion X, Muhammed Rihan Edition<br>&copy; 2026 Muhammed Rihan. All Rights Reserved.</p>
     </div>
   </dialog>

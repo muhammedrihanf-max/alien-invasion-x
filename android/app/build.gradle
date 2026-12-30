@@ -7,8 +7,8 @@ android {
         applicationId "com.alieninvasionX.com"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 27
-        versionName "1.27"
+        versionCode 28
+        versionName "1.28"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -18,10 +18,16 @@ android {
     }
     signingConfigs {
         release {
-            storeFile file("../upload_key.keystore")
-            storePassword "password"
-            keyAlias "upload"
-            keyPassword "password"
+            // The key and its password stay on this PC, in android/keystore.properties (not in git)
+            def file_ = rootProject.file("keystore.properties")
+            if (file_.exists()) {
+                def key = new Properties()
+                file_.withInputStream { key.load(it) }
+                storeFile rootProject.file(key.storeFile)
+                storePassword key.storePassword
+                keyAlias key.keyAlias
+                keyPassword key.keyPassword
+            }
         }
     }
     buildTypes {

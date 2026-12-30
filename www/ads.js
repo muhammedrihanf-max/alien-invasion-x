@@ -20,6 +20,7 @@ var Ads = new function() {
   var queue = Promise.resolve(), wanted = null;
 
   this.available = native;
+  this.privacyOptions = false; // true where players must be able to change their ad choice later (Europe)
 
   // One call at a time, so that a quick show and hide cannot arrive in the wrong order
   function enqueue(task) {
@@ -37,8 +38,22 @@ var Ads = new function() {
     if(!native) return;
     enqueue(function() {
       plugin.addListener('bannerAdSizeChanged', function(size) { reserve(wanted, size && size.height || 0); });
-      return plugin.initialize({ initializeForTesting: false, testingDevices: [] });
+      return askConsent().then(function() { return plugin.initialize({ initializeForTesting: false, testingDevices: [] }); });
     });
+  };
+
+  // Google's own consent form, shown only where the law asks for it. The form itself is made in AdMob (Privacy & messaging).
+  // If it cannot be loaded, Google decides which ads may be shown without consent
+  function askConsent() {
+    return plugin.requestConsentInfo().then(function(info) {
+      return info.status === 'REQUIRED' && info.isConsentFormAvailable ? plugin.showConsentForm() : info;
+    }).then(function(info) {
+      Ads.privacyOptions = info.privacyOptionsRequirementStatus === 'REQUIRED';
+    }).catch(function(e) { console.warn('Ad consent failed:', e); });
+  }
+
+  this.showPrivacyOptions = function() {
+    if(native) plugin.showPrivacyOptionsForm().catch(function(e) { console.warn('Ad privacy options failed:', e); });
   };
 
   // name: 'home', 'pause' or null for no banner

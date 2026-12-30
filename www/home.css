@@ -380,6 +380,8 @@ details p { padding: 0 14px 14px; color: #d8ffe9; }
 #records div { display: flex; justify-content: space-between; padding: 6px 0; }
 #records dd { font-weight: 700; }
 .credits { margin-top: 24px; color: var(--soft); font-size: .88rem; }
+.credits a { display: inline-block; padding: 12px 0; color: inherit; }
+#ad-privacy { margin-top: 12px; }
 
 /* Panels */
 .panel {
