@@ -13,7 +13,7 @@ var Game = new function() {
 
   this.SCALE = 2;       // canvas pixels per game unit, so that sprites stay sharp on phones
   this.width = 320;     // game units
-  this.height = 480;    // game units; fit() makes it taller on tall screens
+  this.height = 480;    // game units; fit() makes it taller on tall screens, up to 22:9
   this.paused = false;
   this.running = false; // false while a menu covers the whole game
   this.keys = {};
@@ -33,7 +33,7 @@ var Game = new function() {
 
   // Use the whole screen on tall phones. Call it between stages only: boards depend on the height.
   this.fit = function() {
-    this.height = Math.round(Math.max(480, Math.min(680, this.width * window.innerHeight / window.innerWidth)));
+    this.height = Math.round(Math.max(480, Math.min(784, this.width * window.innerHeight / window.innerWidth)));
     this.canvas.width = this.width * this.SCALE;
     this.canvas.height = this.height * this.SCALE;
     this.canvas.parentNode.style.setProperty('--aspect', this.width / this.height);
